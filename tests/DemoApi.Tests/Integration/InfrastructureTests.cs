@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 
@@ -7,6 +9,14 @@ namespace DemoApi.Tests.Integration;
 [Collection(ApiCollection.Name)]
 public class InfrastructureTests(WebApplicationFactory<Program> factory)
 {
+    [Fact]
+    public async Task Info_ReturnsDeploymentMessage()
+    {
+        var info = await factory.CreateClient().GetFromJsonAsync<JsonElement>("/");
+
+        Assert.Equal("hello from CI/CD", info.GetProperty("message").GetString());
+    }
+
     [Theory]
     [InlineData("/health/live")]
     [InlineData("/health/ready")]
